@@ -24,8 +24,8 @@ interface WindowGesture {
 
 const initialHeights: Record<PopupType, number> = { About: 544, Projects: 408 };
 // Opening size as a share of the screen, so the window starts large on any display.
-const initialWidthRatio = 0.8;
-const initialHeightRatio = 0.85;
+const initialWidthRatio = 0.7;
+const initialHeightRatio = 0.75;
 const maximumInitialWidth = 1280;
 const minimumWidth = 256;
 const minimumHeight = 176;
