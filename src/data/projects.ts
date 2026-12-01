@@ -19,6 +19,7 @@ export const projects: readonly Project[] = [
     - Established development standards and introduced Agile workflows, Git-based collaboration and DevOps practices to improve team coordination and code quality.`,
 
     technologies: ["aws", "typescript", "express.js", "prisma"],
+    image: { src: "images/ServiceUNSW.jpg", alt: "serviceUNSW header image" },
     links: [
       {
         label: "ServiceUNSW",
