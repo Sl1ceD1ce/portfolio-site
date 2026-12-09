@@ -1,5 +1,9 @@
 interface Project {
   title: string;
+  /** Shown under the title, e.g. "Feb 2025 – Present". */
+  dates?: string;
+  /** The organisation, course or team the project was part of. */
+  associatedWith?: string;
   description: string;
   image?: { src: string; alt: string };
   technologies?: readonly string[];
@@ -9,6 +13,7 @@ interface Project {
 export const projects: readonly Project[] = [
   {
     title: "ServiceUNSW",
+    associatedWith: "UNSW Vertically Integrated Projects",
     description: `Team Lead for the backend layer for a services platform working on supporting UNSW services including Makerspace and InPlace.
 
     - Built a robust backend APIs using TypeScript, Node.js, Prisma and MySQL to support
@@ -19,7 +24,7 @@ export const projects: readonly Project[] = [
     - Established development standards and introduced Agile workflows, Git-based collaboration and DevOps practices to improve team coordination and code quality.`,
 
     technologies: ["aws", "typescript", "express.js", "prisma"],
-    image: { src: "images/ServiceUNSW.jpg", alt: "serviceUNSW header image" },
+    image: { src: "images/ServiceUNSW.jpg", alt: "ServiceUNSW header image" },
     links: [
       {
         label: "ServiceUNSW",
