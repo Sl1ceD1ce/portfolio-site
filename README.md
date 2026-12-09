@@ -2,15 +2,21 @@ A personal portfolio website built with React, Vite, and Tailwind CSS. Hope you 
 
 ## Adding projects
 
-Add an entry to [`src/data/projects.ts`](src/data/projects.ts) with a unique `title` and a `description`. Line breaks in `description` appear in the Projects popup. For an optional `image`, set `src` to a path relative to `public/` or an absolute URL and describe the image in `alt`.
+Add an entry to [`src/data/projects.ts`](src/data/projects.ts) with a unique `title` and a `summary` of the problem the project solves. `role`, `highlights` (one line each, starting with a verb), `technologies`, `links` and `image` are optional. For an `image`, set `src` to a path relative to `public/` or an absolute URL and describe the image in `alt`.
 
 ```ts
 {
   title: "Project name",
-  description: "First line.\n\nSecond paragraph.",
+  role: "Solo project",
+  summary: "What problem it solves and who it is for.",
+  highlights: ["Built X with Y, which cut Z by 40%."],
+  technologies: ["React", "TypeScript"],
+  links: [{ label: "Source code", href: "https://github.com/..." }],
   image: { src: "images/project.webp", alt: "Screenshot of the project dashboard" },
 }
 ```
+
+Contact details and the resume path live in [`src/data/contact.ts`](src/data/contact.ts).
 
 ## Planned features
 
