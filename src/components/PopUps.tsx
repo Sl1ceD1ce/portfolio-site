@@ -26,7 +26,23 @@ const initialHeights: Record<PopupType, number> = { About: 544, Projects: 408 };
 const minimumWidth = 256;
 const minimumHeight = 176;
 const resizeStep = 64;
+// Below Tailwind's sm breakpoint, windows always fill the screen.
+const compactQuery = "(max-width: 639px)";
 const sizeButtonClass = "grid size-11 shrink-0 place-items-center rounded-sm touch-manipulation cursor-pointer hover:bg-frame/10 focus-visible:outline-2 focus-visible:outline-frame aria-disabled:opacity-40 aria-disabled:cursor-default";
+
+function useIsCompact() {
+  const [isCompact, setIsCompact] = useState(() => window.matchMedia(compactQuery).matches);
+
+  useLayoutEffect(() => {
+    const query = window.matchMedia(compactQuery);
+    const update = () => setIsCompact(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  return isCompact;
+}
 
 function getViewportBounds(padding: number): Frame {
   const { clientWidth, clientHeight } = document.documentElement;
@@ -69,17 +85,25 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
   const gestureRef = useRef<WindowGesture | null>(null);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [bounds, setBounds] = useState<Frame | null>(null);
-  const visibleFrame = frame && bounds ? fitFrame(frame, bounds) : null;
+  const [screenBounds, setScreenBounds] = useState<Frame | null>(null);
+  const isCompact = useIsCompact();
+  const visibleFrame = isCompact && screenBounds
+    ? screenBounds
+    : frame && bounds ? fitFrame(frame, bounds) : null;
 
   useLayoutEffect(() => {
     const panel = panelRef.current;
     if (!isOpen || !panel) return;
 
     const viewport = window.visualViewport;
-    const updateBounds = () => setBounds(getViewportBounds(8));
+    const updateBounds = () => {
+      setBounds(getViewportBounds(8));
+      setScreenBounds(getViewportBounds(0));
+    };
     const viewportBounds = getViewportBounds(8);
     const initialBounds = getViewportBounds(16);
     setBounds(viewportBounds);
+    setScreenBounds(getViewportBounds(0));
     setFrame((current) => {
       const openingBounds = current ? viewportBounds : initialBounds;
       const fitted = fitFrame(current ?? {
@@ -109,7 +133,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
   }, [isOpen, name]);
 
   function startGesture(event: PointerEvent<HTMLDivElement>, action: WindowGesture["action"]) {
-    if (!event.isPrimary || event.button !== 0 || !visibleFrame || gestureRef.current) return;
+    if (isCompact || !event.isPrimary || event.button !== 0 || !visibleFrame || gestureRef.current) return;
 
     gestureRef.current = {
       action,
@@ -169,7 +193,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
       aria-labelledby={titleId}
       tabIndex={-1}
       inert={!isOpen}
-      className={`fixed top-0 left-0 z-100 flex origin-center flex-col rounded-2xl bg-panel text-ink shadow-window outline-none focus-within:z-[101]
+      className={`fixed top-0 left-0 z-100 flex origin-center flex-col ${isCompact ? "rounded-none" : "rounded-2xl"} bg-panel text-ink shadow-window outline-none focus-within:z-[101]
         motion-safe:duration-200 motion-safe:ease-out
         ${isOpen
           ? "visible opacity-100 motion-safe:transition-[opacity,scale]"
@@ -184,7 +208,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
       }}
     >
       <div
-        className="flex shrink-0 touch-none cursor-grab items-center justify-between rounded-t-2xl bg-frame px-4 py-1.5 text-canvas select-none active:cursor-grabbing sm:px-8"
+        className={`flex shrink-0 items-center justify-between bg-frame px-4 py-1.5 text-canvas select-none sm:px-8 ${isCompact ? "" : "touch-none cursor-grab rounded-t-2xl active:cursor-grabbing"}`}
         onPointerDown={(event) => startGesture(event, "move")}
         onPointerMove={moveGesture}
         onPointerUp={endGesture}
@@ -207,7 +231,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
         {frame && children}
       </div>
 
-      <div className="flex shrink-0 items-center justify-end px-1">
+      {!isCompact && <div className="flex shrink-0 items-center justify-end px-1">
         <button
           type="button"
           aria-label={`Make ${name} window smaller`}
@@ -240,7 +264,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
         >
           <ArrowDownRight aria-hidden="true" className="size-5" />
         </div>
-      </div>
+      </div>}
     </section>
   );
 }
