@@ -193,7 +193,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
       aria-labelledby={titleId}
       tabIndex={-1}
       inert={!isOpen}
-      className={`fixed top-0 left-0 z-100 flex origin-center flex-col ${isCompact ? "rounded-none" : "rounded-2xl"} bg-panel text-ink shadow-window outline-none focus-within:z-[101]
+      className={`fixed top-0 left-0 z-100 flex origin-center flex-col ${isCompact ? "rounded-none" : "rounded-2xl"} bg-panel text-ink shadow-window outline-none focus-within:z-101
         motion-safe:duration-200 motion-safe:ease-out
         ${isOpen
           ? "visible opacity-100 motion-safe:transition-[opacity,scale]"
