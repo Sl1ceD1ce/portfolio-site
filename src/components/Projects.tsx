@@ -29,7 +29,7 @@ export function Projects() {
               alt={image.alt}
               loading="lazy"
               decoding="async"
-              className="mx-auto my-3 block h-auto max-h-[min(24rem,50vh)] w-auto max-w-full rounded-sm object-contain"
+              className="my-3 block h-auto max-h-56 w-auto max-w-full rounded-sm object-contain sm:max-w-sm"
             />
           )}
           <p className="mt-1 text-sm leading-relaxed whitespace-pre-line">
