@@ -27,6 +27,10 @@ export const projects: readonly Project[] = [
     image: { src: "images/ServiceUNSW.jpg", alt: "ServiceUNSW header image" },
     links: [
       {
+        label: "Project demo",
+        href: "https://dev.serviceunsw.com/sign-in",
+      },
+      {
         label: "ServiceUNSW",
         href: "https://www.unsw.edu.au/challeng/vertically-integrated-projects/explore-vertically-integrated-projects/Service-UNSW",
       },
