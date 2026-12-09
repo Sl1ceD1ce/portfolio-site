@@ -6,7 +6,8 @@
   --color-panel: #fff;
   --color-ink: #000;
   --color-frame: #000;
-  --color-highlight: #ff8559;
+  /* #c2410c is 5.2:1 on the white panel, passing WCAG AA for body text. */
+  --color-highlight: #c2410c;
   --shadow-intro: 6px 10px 2px -2px #000;
   --shadow-window: 0 8px 32px #0003;
   --animate-intro: intro-in 800ms ease-out both;
