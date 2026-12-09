@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent, ReactNode } from "react";
-import { ArrowDownRight, Minus, Plus, Xmark } from "iconoir-react";
+import { ArrowDownRight, Enlarge, Minus, Plus, Reduce, Xmark } from "iconoir-react";
 import { usePopupContext } from "../PopUpContext";
 import type { PopupType } from "../PopUpContext";
 import { Projects } from "./Projects";
@@ -23,6 +23,10 @@ interface WindowGesture {
 }
 
 const initialHeights: Record<PopupType, number> = { About: 544, Projects: 408 };
+// Opening size as a share of the screen, so the window starts large on any display.
+const initialWidthRatio = 0.7;
+const initialHeightRatio = 0.75;
+const maximumInitialWidth = 1280;
 const minimumWidth = 256;
 const minimumHeight = 176;
 const resizeStep = 64;
@@ -58,6 +62,15 @@ function getViewportBounds(padding: number): Frame {
   };
 }
 
+function initialFrame(name: PopupType, bounds: Frame): Frame {
+  return {
+    x: bounds.x,
+    y: bounds.y,
+    width: Math.max(640, Math.min(maximumInitialWidth, bounds.width * initialWidthRatio)),
+    height: Math.max(initialHeights[name], bounds.height * initialHeightRatio),
+  };
+}
+
 function fitFrame(frame: Frame, bounds: Frame): Frame {
   const width = Math.min(bounds.width, Math.max(minimumWidth, frame.width));
   const height = Math.min(bounds.height, Math.max(minimumHeight, frame.height));
@@ -86,8 +99,10 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
   const [frame, setFrame] = useState<Frame | null>(null);
   const [bounds, setBounds] = useState<Frame | null>(null);
   const [screenBounds, setScreenBounds] = useState<Frame | null>(null);
+  const [userMaximized, setIsMaximized] = useState(false);
   const isCompact = useIsCompact();
-  const visibleFrame = isCompact && screenBounds
+  const isMaximized = isCompact || userMaximized;
+  const visibleFrame = isMaximized && screenBounds
     ? screenBounds
     : frame && bounds ? fitFrame(frame, bounds) : null;
 
@@ -106,12 +121,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
     setScreenBounds(getViewportBounds(0));
     setFrame((current) => {
       const openingBounds = current ? viewportBounds : initialBounds;
-      const fitted = fitFrame(current ?? {
-        x: openingBounds.x,
-        y: openingBounds.y,
-        width: 640,
-        height: initialHeights[name],
-      }, openingBounds);
+      const fitted = fitFrame(current ?? initialFrame(name, openingBounds), openingBounds);
 
       return {
         ...(current ?? fitted),
@@ -133,13 +143,28 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
   }, [isOpen, name]);
 
   function startGesture(event: PointerEvent<HTMLDivElement>, action: WindowGesture["action"]) {
-    if (isCompact || !event.isPrimary || event.button !== 0 || !visibleFrame || gestureRef.current) return;
+    if (!event.isPrimary || event.button !== 0 || !visibleFrame || gestureRef.current) return;
+
+    let startFrame = visibleFrame;
+    if (isMaximized) {
+      if (isCompact || action === "resize" || !frame || !bounds) return;
+      // Dragging a maximised window restores it under the pointer, like a desktop window.
+      const restored = fitFrame(frame, bounds);
+      const grabRatio = (event.clientX - visibleFrame.x) / visibleFrame.width;
+      startFrame = fitFrame({
+        ...restored,
+        x: event.clientX - restored.width * grabRatio,
+        y: visibleFrame.y,
+      }, bounds);
+      setFrame(startFrame);
+      setIsMaximized(false);
+    }
 
     gestureRef.current = {
       action,
       pointerId: event.pointerId,
       start: { x: event.clientX, y: event.clientY },
-      frame: visibleFrame,
+      frame: startFrame,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
     panelRef.current?.focus({ preventScroll: true });
@@ -162,7 +187,17 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
     if (gestureRef.current?.pointerId === event.pointerId) gestureRef.current = null;
   }
 
+  function toggleMaximized() {
+    if (isCompact) return;
+    gestureRef.current = null;
+    setIsMaximized((maximized) => !maximized);
+  }
+
   function resizeWindow(change: number) {
+    if (isMaximized) {
+      if (change < 0) setIsMaximized(false);
+      return;
+    }
     if (!visibleFrame || !bounds) return;
 
     setFrame(fitFrame({
@@ -177,11 +212,11 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
     document.querySelector<HTMLButtonElement>(`[aria-controls="${popupId}"]`)?.focus({ preventScroll: true });
   }
 
-  const canShrink = visibleFrame && bounds && (
+  const canShrink = isMaximized || visibleFrame && bounds && (
     visibleFrame.width > Math.min(minimumWidth, bounds.width) ||
     visibleFrame.height > Math.min(minimumHeight, bounds.height)
   );
-  const canGrow = visibleFrame && bounds && (
+  const canGrow = !isMaximized && visibleFrame && bounds && (
     visibleFrame.width < bounds.width || visibleFrame.height < bounds.height
   );
 
@@ -193,7 +228,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
       aria-labelledby={titleId}
       tabIndex={-1}
       inert={!isOpen}
-      className={`fixed top-0 left-0 z-100 flex origin-center flex-col ${isCompact ? "rounded-none" : "rounded-2xl"} bg-panel text-ink shadow-window outline-none focus-within:z-101
+      className={`fixed top-0 left-0 z-100 flex origin-center flex-col ${isMaximized ? "rounded-none" : "rounded-2xl"} bg-panel text-ink shadow-window outline-none focus-within:z-[101]
         motion-safe:duration-200 motion-safe:ease-out
         ${isOpen
           ? "visible opacity-100 motion-safe:transition-[opacity,scale]"
@@ -208,23 +243,42 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
       }}
     >
       <div
-        className={`flex shrink-0 items-center justify-between bg-frame px-4 py-1.5 text-canvas select-none sm:px-8 ${isCompact ? "" : "touch-none cursor-grab rounded-t-2xl active:cursor-grabbing"}`}
+        className={`flex shrink-0 items-center ${isCompact ? "" : "touch-none cursor-grab active:cursor-grabbing"} justify-between ${isMaximized ? "rounded-none" : "rounded-t-2xl"} bg-frame px-4 py-1.5 text-canvas select-none sm:px-8`}
         onPointerDown={(event) => startGesture(event, "move")}
+        onDoubleClick={(event) => {
+          if ((event.target as HTMLElement).closest("button")) return;
+          toggleMaximized();
+        }}
         onPointerMove={moveGesture}
         onPointerUp={endGesture}
         onPointerCancel={endGesture}
         onLostPointerCapture={endGesture}
       >
         <h2 id={titleId} className="text-base font-semibold">{title}</h2>
-        <button
-          type="button"
-          aria-label={`Close ${name}`}
-          className="-mr-2.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-canvas motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:scale-115"
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={close}
-        >
-          <Xmark aria-hidden="true" className="size-6" />
-        </button>
+        <div className="-mr-2.5 flex items-center">
+          {!isCompact && <button
+            type="button"
+            aria-label={isMaximized ? `Restore ${name} window size` : `Maximise ${name} window`}
+            aria-pressed={isMaximized}
+            title={isMaximized ? "Restore window" : "Maximise window"}
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-canvas motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:scale-115"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={toggleMaximized}
+          >
+            {isMaximized
+              ? <Reduce aria-hidden="true" className="size-5" />
+              : <Enlarge aria-hidden="true" className="size-5" />}
+          </button>}
+          <button
+            type="button"
+            aria-label={`Close ${name}`}
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-canvas motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:scale-115"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={close}
+          >
+            <Xmark aria-hidden="true" className="size-6" />
+          </button>
+        </div>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -235,7 +289,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
         <button
           type="button"
           aria-label={`Make ${name} window smaller`}
-          title="Make window smaller"
+          title={isMaximized ? "Restore window" : "Make window smaller"}
           aria-disabled={!canShrink}
           className={sizeButtonClass}
           onClick={() => { if (canShrink) resizeWindow(-resizeStep); }}
@@ -255,7 +309,7 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
         <div
           aria-hidden="true"
           title="Drag to resize"
-          className="grid size-11 shrink-0 touch-none cursor-nwse-resize place-items-center rounded-sm select-none hover:bg-frame/10"
+          className={`grid size-11 shrink-0 touch-none place-items-center rounded-sm select-none ${isMaximized ? "cursor-default opacity-40" : "cursor-nwse-resize hover:bg-frame/10"}`}
           onPointerDown={(event) => startGesture(event, "resize")}
           onPointerMove={moveGesture}
           onPointerUp={endGesture}
