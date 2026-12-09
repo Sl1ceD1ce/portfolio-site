@@ -17,12 +17,13 @@ export function Projects() {
 
   return (
     <ul className="grid gap-3" role="list">
-      {projects.map(({ title, description, image, technologies, links }) => (
+      {projects.map(({ title, role, summary, highlights, image, technologies, links }) => (
         <li
           key={title}
           className="min-w-0 rounded-md border border-frame/25 bg-panel p-4 text-ink wrap-anywhere sm:p-5"
         >
           <h3 className="text-lg font-semibold">{title}</h3>
+          {role && <p className="text-sm font-medium opacity-75">{role}</p>}
           {image && (
             <img
               src={projectImageSource(image.src)}
@@ -32,9 +33,15 @@ export function Projects() {
               className="my-3 block h-auto max-h-64 max-w-full rounded-sm object-contain"
             />
           )}
-          <p className="mt-1 text-sm leading-relaxed whitespace-pre-line">
-            {description}
-          </p>
+          <p className="mt-2 text-sm leading-relaxed">{summary}</p>
+
+          {highlights?.length ? (
+            <ul className="mt-3 list-disc space-y-1.5 ps-5 text-sm leading-relaxed" aria-label="Highlights">
+              {highlights.map((highlight) => (
+                <li key={highlight}>{highlight}</li>
+              ))}
+            </ul>
+          ) : null}
 
           {technologies?.length ? (
             <ul

@@ -4,6 +4,8 @@ import { ArrowDownRight, Minus, Plus, Xmark } from "iconoir-react";
 import { usePopupContext } from "../PopUpContext";
 import type { PopupType } from "../PopUpContext";
 import { Projects } from "./Projects";
+import { CallToAction } from "./CallToAction";
+import { contact } from "../data/contact";
 
 interface Position {
   x: number;
@@ -245,10 +247,16 @@ function PopupWindow({ name, title, children }: PopupWindowProps) {
   );
 }
 
+const skills = [
+  { group: "Languages", items: "TypeScript, JavaScript, Python, C, Java, HTML/CSS, shell scripting" },
+  { group: "Frameworks", items: "React, Node.js, Express, Prisma, Tailwind CSS" },
+  { group: "Data and infrastructure", items: "MySQL, MongoDB, AWS, Linux, Git, GitHub and GitLab" },
+];
+
 export function AboutPopup() {
   return (
     <PopupWindow name="About" title="About me">
-      <div className="mb-4 flex items-center gap-4 border-b-2 border-[#222] px-4 pt-8 pb-4 sm:gap-8 sm:px-8">
+      <div className="mb-4 flex items-center gap-4 border-b-2 border-frame/25 px-4 pt-8 pb-4 sm:gap-8 sm:px-8">
         <img
           className="aspect-square w-[15%] rounded-full object-cover"
           src={`${import.meta.env.BASE_URL}scout-cat.webp`}
@@ -256,34 +264,50 @@ export function AboutPopup() {
         />
         <div className="flex flex-col gap-2 sm:gap-4">
           <h3 className="text-[1.25rem] font-semibold text-highlight sm:text-[2rem]">Jason Lukman</h3>
-          <strong className="font-semibold">Software Engineer</strong>
+          <strong className="font-semibold">Computer Science student @ UNSW · Aspiring software engineer</strong>
         </div>
       </div>
-      <div className="mx-4 sm:mx-8">
-        <strong>Welcome to my website!</strong>
+      <div className="mx-4 pb-6 sm:mx-8">
         <p className="my-4">
-          As you may already know my name is Jason! I'm passionate about and
-          interested in software engineering. In particular I love web
-          development and learning how to create more user centric software.
+          I'm a Computer Science student at UNSW (2024 to 2027) keeping a
+          distinction average. I enjoy building web software end to end, and
+          I care most about making it reliable and easy for people to use.
         </p>
-        <p className="my-4">In my free time I like to:</p>
-        <ul className="my-4 list-disc ps-10">
-          <li>Work on and improve this website!</li>
-          <li>Turn random ideas I have into real projects.</li>
-          <li>Hone and refine my software development skills.</li>
-        </ul>
-        --- Non work related Interests and Hobbies ---
-        <ul className="my-4 list-disc ps-10">
-          <li>Long distance running and gym</li>
-          <li>Watching the NBA and playing basketball</li>
-          <li>Gaming (Valorant and CS2)</li>
-          <li>Fih 🐟</li>
-        </ul>
-        <div>
-          Contact me at this{" "}
-          <a className="text-highlight underline" href="mailto:jasonlukman729@gmail.com">
-            email!
-          </a>
+        <p className="my-4">
+          Right now I lead the backend team on{" "}
+          <strong>ServiceUNSW</strong>, a platform being built for up to 70,000
+          UNSW students and staff, where I design the APIs and the AWS
+          infrastructure and set the team's development practices. Before
+          that, tutoring HSC maths and chemistry and working in retail taught
+          me to explain things clearly and work well in a team.
+        </p>
+
+        <h4 className="mt-6 mb-2 font-semibold">What I work with</h4>
+        <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
+          {skills.map(({ group, items }) => (
+            <div key={group} className="contents">
+              <dt className="font-semibold">{group}</dt>
+              <dd className="mb-2 sm:mb-0">{items}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <h4 className="mt-6 mb-2 font-semibold">Outside of code</h4>
+        <p className="text-sm">
+          Long distance running and the gym, watching the NBA and playing
+          basketball, Valorant and CS2, and fish 🐟.
+        </p>
+
+        <div className="mt-6 rounded-md border-2 border-frame p-4">
+          <h4 className="font-semibold">Let's work together</h4>
+          <p className="mt-1 text-sm">
+            I'm looking for software engineering internships and graduate
+            roles. Have a look at my resume, or email me at{" "}
+            <a className="font-medium text-highlight underline" href={`mailto:${contact.email}`}>
+              {contact.email}
+            </a>.
+          </p>
+          <CallToAction className="mt-4" />
         </div>
       </div>
     </PopupWindow>

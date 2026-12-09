@@ -12,6 +12,7 @@ import {
 
 import { useUserContext } from "../UserContext.tsx";
 import { usePopupContext } from "../PopUpContext.tsx";
+import { contact } from "../data/contact.ts";
 import type { PopupType } from "../PopUpContext.tsx";
 
 const iconSize = "size-6 shrink-0 min-[770px]:size-10";
@@ -23,17 +24,17 @@ const navLabelStyle = "pt-[10%] text-center text-[0.6rem] font-semibold";
 
 const socials = [
   {
-    href: "https://github.com/Sl1ceD1ce",
+    href: contact.github,
     icon: <Github />,
     label: "Github",
   },
   {
-    href: "https://www.linkedin.com/in/jason-lukman-3574b728a",
+    href: contact.linkedin,
     icon: <Linkedin />,
     label: "Linkedin",
   },
   {
-    href: `${import.meta.env.BASE_URL}JasonLukmanResume.pdf`,
+    href: contact.resume,
     icon: <Page />,
     label: "Resume",
   },
